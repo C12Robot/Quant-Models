@@ -61,3 +61,15 @@ size-checkpoint on `GetFills()`, not `orderIndex`.** `orderIndex` was considered
 
 ---
 
+### Cancel: copy `priceTicks` before erasing from `orderIndex`
+**Why:** `orderIndex.erase(orderId)` destroys the element `it` points to. The old code then read `it->second.priceTicks` to erase the empty price level, which is a read through an invalidated iterator (undefined behaviour). The fix reads the price into a local before the erase and uses the local afterwards, then erases by iterator (`erase(it)`).
+**How it breaks:** Undefined behaviour doesn't always crash. The freed hash node usually still holds the old bytes, so tests pass. It fails when the allocator reuses or poisons that memory, such as a debug build, AddressSanitizer, a different compiler or a busier heap. The failure then looks random: the wrong price level gets erased, so an empty level stays in the map, or a non-empty level is erased and live orders vanish from the book.
+**Rejected:** Leaving it because "it works": a passing test proves nothing about UB. Also rejected: reordering so the level is erased before the index. That works but leaves the same trap for the next edit, whereas the local copy removes the dependency on `it` entirely.
+
+**Efficiency after the fix:**
+- `erase(it)` skips the second hash lookup that `erase(orderId)` did: one fewer hash and compare per cancel. The gain is tiny, O(1) average either way.
+- No change to the main cost. Finding the order inside its level is still an O(n) scan, and the mid-level `deque` erase is O(n). Both stay until profiling shows cancels are hot.
+- The real gain is correctness: the cancel path now has defined behaviour.
+
+---
+

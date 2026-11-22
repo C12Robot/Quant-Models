@@ -137,7 +137,8 @@ bool OrderBook::Cancel(uint64_t orderId)
    }
    else if (it->second.side == Side :: Buy)
    {
-      PriceLevel& level = bids[it->second.priceTicks];
+      uint64_t price = it->second.priceTicks;
+      PriceLevel& level = bids[price];
       for(int i=0; i<level.orders.size(); i++)
       {
          if(level.orders[i].id == orderId)
@@ -147,17 +148,18 @@ bool OrderBook::Cancel(uint64_t orderId)
          }
       }
 
-      orderIndex.erase(orderId);
+      orderIndex.erase(it);
       if(level.orders.empty())
       {
-         bids.erase(it->second.priceTicks);
+         bids.erase(price);
       }
       return true;
       
    }
    else if (it->second.side == Side::Sell)
    {
-      PriceLevel& level = asks[it->second.priceTicks];
+      uint64_t price = it->second.priceTicks;
+      PriceLevel& level = asks[price];
       for(int i=0; i<level.orders.size();i++)
       {
          if(level.orders[i].id == orderId)
@@ -166,10 +168,10 @@ bool OrderBook::Cancel(uint64_t orderId)
             break;
          }
       }
-      orderIndex.erase(orderId);
+      orderIndex.erase(it);
       if(level.orders.empty())
       {
-         asks.erase(it->second.priceTicks);
+         asks.erase(price);
       }
       return true;
    }
