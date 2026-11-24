@@ -8,9 +8,7 @@ from dateutil.relativedelta import relativedelta
 from datetime import date
 from pathlib import Path
 
-# ---------------- config ----------------
-USE_VIX_FILTER = False      # False = base variant, True = skip windows with VIX < 20
-VIX_THRESHOLD = 20
+USE_VIX_FILTER = False     
 TOP_N_PAIRS = 20
 MIN_OVERLAP_DAYS = 100
 START = date(2000, 1, 1)
@@ -28,16 +26,13 @@ TICKERS = [
     'BLK', 'SPGI', 'AXP', 'RTX', 'DE'
 ]
 
-# ---------------- data ----------------
 data = yf.download(TICKERS, start=str(START), end=str(END), auto_adjust=True)
-prices = data["Close"][TICKERS]          # select by name, never positionally
-
+prices = data["Close"][TICKERS]      
 vix = yf.download("^VIX", start=str(START), end=str(END), auto_adjust=True)["Close"]
 vix = vix.squeeze()
 
 LAST_DATE = prices.index[-1].date()
 
-# ---------------- one window ----------------
 def run_window(formation_start: date) -> float | None:
     """Form pairs on 12m, trade 6m. Returns average pair return, or None if skipped."""
     formation_end = formation_start + relativedelta(months=12)

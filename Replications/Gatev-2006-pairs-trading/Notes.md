@@ -1,6 +1,4 @@
-# Gatev, Goetzmann & Rouwenhorst (2006) — Pairs Trading: Performance of a Relative Value Arbitrage Rule
 
-**Authors:** Evan Gatev (Boston College), William Goetzmann & K. Geert Rouwenhorst (Yale) **Year:** 2006 (first draft 1998) **Data:** CRSP daily stock data, 1962–2002 **Link:** https://ssrn.com/abstract=141615
 
 > My replication, its results, and why they diverge from the paper live in this folder's README.
 
