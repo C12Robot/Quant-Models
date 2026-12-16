@@ -75,3 +75,5 @@ Any change to this plan after code is run will be logged here, with the date and
   from the 6-month holding period before viewing H1 results. Primary test is on
   gross (0 bp) returns, since H1 concerns the existence of the edge; net results
   are reported alongside.
+- - 2026-12-16: Added a 36-month rolling Sharpe (0 and 50 bp) as a descriptive
+  decay diagnostic, following Eden's statistical-layer point. Window fixed before viewing.

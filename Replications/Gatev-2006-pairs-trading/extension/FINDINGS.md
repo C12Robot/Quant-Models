@@ -98,7 +98,7 @@ Backtest rerun at 0 bp with trade logging: **8,081 round trips, 40.9% converged*
 
 **Relative definitions (median, tercile):** significantly more trades in high-vol months, with no better return per trade or convergence. This is the mechanical (C1) pattern: nervous months produce more 2-SD triggers but no extra edge, consistent with the absence of a return gap in Section 2.
 
-**VIX > 20:** the same trading frequency in both regimes (confirming the equal-turnover observation in Section 5), and a significantly higher vol-scaled return per trade in stressed months, but no difference in convergence rate. Stressed-market trades earn more per trade without converging more often.
+**VIX > 20:** the same trading frequency in both regimes (confirming the equal-turnover observation in Section 6), and a significantly higher vol-scaled return per trade in stressed months, but no difference in convergence rate. Stressed-market trades earn more per trade without converging more often.
 
 **Against the pre-registered decision rule:**
 
@@ -112,7 +112,24 @@ Backtest rerun at 0 bp with trade logging: **8,081 round trips, 40.9% converged*
 
 ---
 
-## 5. Observations (not yet tested)
+## 5. Rolling Sharpe: has the edge decayed?
+
+Descriptive diagnostic (Eden's statistical layer), logged in the Deviations section before running. A 36-month rolling Sharpe (annualised) on the replication's monthly series, Dec 2003 – Jun 2026. Script: `src/rolling_sharpe.py`; plot: `results/rolling_sharpe_36m.png`.
+
+|Cost|Min|Max|Latest|Share of windows positive|
+|---|---|---|---|---|
+|0 bp|−0.69|1.53|−0.06|74%|
+|50 bp|−0.93|1.23|−0.42|51%|
+
+- **No secular decay.** Gross peaks are similar in height across eras (about 1.5 in 2004, 1.3 in 2011, 1.3 in 2025). Steady arbitrage-driven decay would show successively lower peaks.
+- **Episodic.** Strong periods (2004–06, 2009–12, 2020–25) alternate with flat or negative ones (2007–08, 2013–19, 2026). The 2009–12 peak covers the post-crisis rebound, consistent with the VIX > 20 observation.
+- **Costs decide viability.** Positive in 74% of 3-year windows gross, 51% at 50 bp.
+- **Currently negative** at both cost levels.
+- Caveat: adjacent windows share 35 of 36 months, so the curve is smooth by construction; it is a picture, not a test.
+
+---
+
+## 6. Observations (not yet tested)
 
 1. **Absolute vs relative stress.** Both relative definitions fail, and the absolute one succeeds. A relative label flags mild upticks in calm eras as high-vol; VIX > 20 flags only genuinely stressed markets. This is consistent with the edge depending on the level of market stress (liquidity providers withdrawing), not on volatility rising relative to its recent baseline. It needs testing on data not yet seen.
 2. **Equal turnover across regimes (VIX > 20).** The high-minus-low return gap is unchanged (0.45%) from 0 to 162 bp, implying similar trading frequency in both regimes. Confirmed directly in Section 4 (trades per pair-month t = −0.52).
@@ -120,15 +137,16 @@ Backtest rerun at 0 bp with trade logging: **8,081 round trips, 40.9% converged*
 
 ---
 
-## 6. Summary so far
+## 7. Summary so far
 
 - The edge is too small to survive transaction costs on this universe.
 - It does not depend on volatility measured relative to its recent baseline (primary H1 test and top-tercile check fail; the extra trading in those regimes is mechanical).
+- It has not decayed over 2004–2026; it is episodic, with similar gross peaks in each era, and is viable after realistic costs only in its strong periods. It is currently in a negative stretch.
 - It may depend on absolute market stress (VIX > 20), through larger payoffs per trade rather than more trading or more frequent convergence. That definition was chosen after exploratory analysis, so this needs out-of-sample testing.
 
 ---
 
-## 7. Still to do
+## 8. Still to do
 
-- Risk-compensation check (descriptive): losses entering vs exiting high-vol regimes
 - Final write-up and note to Eden
+- Pending (pre-registered, descriptive): risk-compensation check, losses entering vs exiting high-vol regimes
