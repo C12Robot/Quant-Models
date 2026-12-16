@@ -70,3 +70,8 @@ The survivor-only universe excludes stocks that crashed and never recovered, whi
 ## Deviations
 
 Any change to this plan after code is run will be logged here, with the date and the reason.
+
+- 2026-12-16: Newey-West lag length set to 6 (not specified in advance), chosen
+  from the 6-month holding period before viewing H1 results. Primary test is on
+  gross (0 bp) returns, since H1 concerns the existence of the edge; net results
+  are reported alongside.
