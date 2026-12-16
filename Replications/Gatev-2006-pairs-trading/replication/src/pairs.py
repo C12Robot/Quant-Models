@@ -8,9 +8,14 @@ from dateutil.relativedelta import relativedelta
 
 def run_window(prices: pd.DataFrame, formation_start: date,
                top_n: int = 20, min_overlap: int = 100,
-               cost_bp: float = 0.0) -> pd.Series | None:
+               cost_bp: float = 0.0,
+               trades: list | None = None) -> pd.Series | None:
     """Form pairs on 12m, trade 6m. Returns daily average return across pairs
-    (net of cost_bp per round trip), or None if skipped."""
+    (net of cost_bp per round trip), or None if skipped.
+
+    If a list is passed as `trades`, one record per round trip is appended to it
+    (gross return, formation SD, whether it closed by convergence). This is an
+    extra output only; it does not change the returned series."""
     formation_end = formation_start + relativedelta(months=12)
     trading_start = formation_end
     trading_end = formation_end + relativedelta(months=6)
@@ -28,6 +33,7 @@ def run_window(prices: pd.DataFrame, formation_start: date,
     formation_data = normalized.loc[str(formation_start):str(formation_end)]
     trading_data = normalized.loc[str(trading_start):str(trading_end)]
 
+    # ---- formation: rank pairs by SSD ----
     pairs = []
     for a, b in combinations(tickers, 2):
         pair_data = formation_data[[a, b]].dropna()
@@ -54,9 +60,9 @@ def run_window(prices: pd.DataFrame, formation_start: date,
         for value in spread:
             if position == 0:
                 if value > 2 * std:
-                    position = -1      
+                    position = -1       
                 elif value < -2 * std:
-                    position = 1       
+                    position = 1         
             elif position == 1 and value >= 0:
                 position = 0
             elif position == -1 and value <= 0:
@@ -69,10 +75,32 @@ def run_window(prices: pd.DataFrame, formation_start: date,
         daily_ret = trading_data[[a, b]].pct_change()
         pair_ret = (positions * (daily_ret[a] - daily_ret[b])).fillna(0)
 
+        if trades is not None:
+            _log_trades(trades, a, b, std, positions, pair_ret)
+
         changes = positions.diff().abs().fillna(positions.abs())
-        if positions.iloc[-1] != 0:            
+        if positions.iloc[-1] != 0:             
             changes.iloc[-1] += 1
         pair_ret -= changes * (cost_bp / 10_000) / 2
         pair_daily.append(pair_ret)
 
     return pd.concat(pair_daily, axis=1).mean(axis=1)
+
+
+def _log_trades(trades: list, a: str, b: str, std: float,
+                positions: pd.Series, gross_ret: pd.Series) -> None:
+    """Append one record per contiguous non-zero position block (one round trip)."""
+    open_ = positions != 0
+    block_id = (open_ != open_.shift()).cumsum()
+    last_day = positions.index[-1]
+    for _, block in positions[open_].groupby(block_id[open_]):
+        days = block.index
+        trades.append({
+            "pair": f"{a}-{b}",
+            "entry": days[0],
+            "exit": days[-1],
+            "direction": int(block.iloc[0]),
+            "gross_return": float((1 + gross_ret.loc[days]).prod() - 1),
+            "formation_sd": float(std),
+            "converged": bool(days[-1] != last_day),  
+        })
