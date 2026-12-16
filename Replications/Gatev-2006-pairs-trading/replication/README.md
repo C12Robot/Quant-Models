@@ -63,7 +63,7 @@ replication/
 ├── src/
 │   ├── data.py            # universe + yfinance download
 │   ├── pairs.py           # one window: formation, ranking, trading
-│   └── run_replication.py # rolling loop, stats, exports
+│   └── pairs_run.py # rolling loop, stats, exports
 └── results/
     ├── window_returns_base.csv
     ├── summary_base.csv
@@ -77,7 +77,7 @@ Paper notes are in [`../notes.md`](https://claude.ai/notes.md).
 ```bash
 pip install pandas numpy yfinance matplotlib python-dateutil
 cd src
-python run_replication.py
+python pairs_run.py
 ```
 
 Data downloads from Yahoo Finance at runtime, so the numbers drift slightly as the sample extends.

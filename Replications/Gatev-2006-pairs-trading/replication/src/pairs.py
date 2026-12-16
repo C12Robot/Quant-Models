@@ -2,14 +2,13 @@
 from datetime import date
 from itertools import combinations
 
-import numpy as np
 import pandas as pd
 from dateutil.relativedelta import relativedelta
 
 
 def run_window(prices: pd.DataFrame, formation_start: date,
-               top_n: int = 20, min_overlap: int = 100) -> float | None:
-    """Form pairs on 12m, trade 6m. Returns average pair return, or None if skipped."""
+               top_n: int = 20, min_overlap: int = 100) -> pd.Series | None:
+    """Form pairs on 12m, trade 6m. Returns daily average return across pairs, or None if skipped."""
     formation_end = formation_start + relativedelta(months=12)
     trading_start = formation_end
     trading_end = formation_end + relativedelta(months=6)
@@ -43,7 +42,7 @@ def run_window(prices: pd.DataFrame, formation_start: date,
         .head(top_n)
     )
 
-    pair_returns_list = []
+    pair_daily = []
     for _, row in pairs_df.iterrows():
         a, b, std = row["a"], row["b"], row["std"]
         spread = trading_data[a] - trading_data[b]
@@ -55,7 +54,7 @@ def run_window(prices: pd.DataFrame, formation_start: date,
                 if value > 2 * std:
                     position = -1        
                 elif value < -2 * std:
-                    position = 1        
+                    position = 1         
             elif position == 1 and value >= 0:
                 position = 0
             elif position == -1 and value <= 0:
@@ -63,11 +62,9 @@ def run_window(prices: pd.DataFrame, formation_start: date,
             positions.append(position)
 
         positions = pd.Series(positions, index=spread.index)
-        
         positions = positions.shift(1).fillna(0)
 
         daily_ret = trading_data[[a, b]].pct_change()
-        pair_ret = positions * (daily_ret[a] - daily_ret[b])
-        pair_returns_list.append((1 + pair_ret.fillna(0)).prod() - 1)
+        pair_daily.append((positions * (daily_ret[a] - daily_ret[b])).fillna(0))
 
-    return float(np.mean(pair_returns_list))
+    return pd.concat(pair_daily, axis=1).mean(axis=1)
