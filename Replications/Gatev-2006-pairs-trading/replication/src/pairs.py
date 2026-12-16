@@ -7,8 +7,10 @@ from dateutil.relativedelta import relativedelta
 
 
 def run_window(prices: pd.DataFrame, formation_start: date,
-               top_n: int = 20, min_overlap: int = 100) -> pd.Series | None:
-    """Form pairs on 12m, trade 6m. Returns daily average return across pairs, or None if skipped."""
+               top_n: int = 20, min_overlap: int = 100,
+               cost_bp: float = 0.0) -> pd.Series | None:
+    """Form pairs on 12m, trade 6m. Returns daily average return across pairs
+    (net of cost_bp per round trip), or None if skipped."""
     formation_end = formation_start + relativedelta(months=12)
     trading_start = formation_end
     trading_end = formation_end + relativedelta(months=6)
@@ -52,9 +54,9 @@ def run_window(prices: pd.DataFrame, formation_start: date,
         for value in spread:
             if position == 0:
                 if value > 2 * std:
-                    position = -1        
+                    position = -1      
                 elif value < -2 * std:
-                    position = 1         
+                    position = 1       
             elif position == 1 and value >= 0:
                 position = 0
             elif position == -1 and value <= 0:
@@ -65,6 +67,12 @@ def run_window(prices: pd.DataFrame, formation_start: date,
         positions = positions.shift(1).fillna(0)
 
         daily_ret = trading_data[[a, b]].pct_change()
-        pair_daily.append((positions * (daily_ret[a] - daily_ret[b])).fillna(0))
+        pair_ret = (positions * (daily_ret[a] - daily_ret[b])).fillna(0)
+
+        changes = positions.diff().abs().fillna(positions.abs())
+        if positions.iloc[-1] != 0:            
+            changes.iloc[-1] += 1
+        pair_ret -= changes * (cost_bp / 10_000) / 2
+        pair_daily.append(pair_ret)
 
     return pd.concat(pair_daily, axis=1).mean(axis=1)
