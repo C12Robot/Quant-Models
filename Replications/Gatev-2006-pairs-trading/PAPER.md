@@ -2,7 +2,7 @@
 
 Aryan Chirawdiya · December 2026
 
-Pre-registration: [`HYPOTHESIS.md`](https://claude.ai/chat/HYPOTHESIS.md) · Working results: [`FINDINGS.md`](https://claude.ai/chat/FINDINGS.md) · Replication: [`../replication/`](https://claude.ai/replication/)
+Pre-registration: [`extension/HYPOTHESIS.md`](https://claude.ai/chat/extension/HYPOTHESIS.md) · Working results: [`extension/FINDINGS.md`](https://claude.ai/chat/extension/FINDINGS.md) · Replication: [`replication/`](https://claude.ai/chat/replication/)
 
 ---
 
@@ -16,7 +16,7 @@ I replicate the distance-method pairs trading strategy of Gatev, Goetzmann & Rou
 
 Gatev et al. (2006) document that pairs of stocks whose normalised prices moved closely together over a year tend to reconverge after diverging, earning about 11% a year on CRSP data from 1962 to 2002. They also report that profits fell sharply after 1989 and cluster in particular periods.
 
-This study asks a narrower question than "does pairs trading still work?": **when it works, why?** Following a framework for testing edge decay suggested by a practitioner , I:
+This study asks a narrower question than "does pairs trading still work?": **when it works, why?** Following a framework for testing edge decay suggested by a practitioner, I:
 
 1. state a hypothesis and its economic reason before running any test;
 2. test the phenomenon the strategy bets on (convergence), not only its P&L;
