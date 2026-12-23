@@ -154,3 +154,28 @@ Notably — out-of-sample outperformed in-sample on every metric. Opposite of th
 - Add slippage and commission estimate to PnL
 - Test on ES futures data when paid data access available
 - Investigate why win rate is lower (23-34%) despite strong Sharpe/PnL — likely large win/loss asymmetry doing the work, worth checking distribution of wins vs losses beyond just averages
+
+---
+
+## Correction (23 Dec 2026)
+
+The results in "Results After Vectorization" above are wrong. Five bugs inflated them:
+
+1. **Hardcoded PnL:** wins were booked at +$5 and losses at -$2 instead of the actual $2 target and $1 stop. Now PnL is `exit_price - entry_price` (sign flipped for shorts).
+2. **After-hours bars:** the trade window had no 16:00 cut-off, so post-market bars could trigger entries and exits. Now limited to 9:45–16:00.
+3. **9:45 signal comparison:** `Close.shift(1)` was taken after filtering to the trade window, so the 9:45 bar compared against the previous day's last bar. Now `prev_close` is computed on the full data before filtering.
+4. **Same-bar target/stop hits:** when one bar hit both, the target won. Now the stop wins, as the rules say.
+5. **Short signal double shift:** the short condition used `prev_close.shift(1)`, comparing against the close two bars back. One breakdown could fire twice and use up the 3-trade daily limit. Now uses `prev_close`, same as longs.
+
+**Final results:**
+
+|Metric|Full Period|In-Sample (2018-2024)|Out-Sample (2024-2026)|
+|---|---|---|---|
+|Trades|4,921|3,973|948|
+|Win Rate|24.9%|22.9%|33.3%|
+|Total PnL|+$237.82|+$143.14|+$94.68|
+|Sharpe|—|0.57|1.46|
+
+Monte Carlo (1000 sims): median drawdown -$51.57, worst 5% -$80.84, best 5% -$35.97, actual drawdown -$59.03. The actual drawdown is somewhat worse than the median but well inside the simulated range.
+
+In-sample t-stat is roughly 1.4 and out-of-sample roughly 1.8, so neither period is statistically significant at the 5% level. Breakeven cost in-sample is about $0.036 per share per trade, and costs aren't included. The earlier "edge is real" conclusion doesn't hold.
