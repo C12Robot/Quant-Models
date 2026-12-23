@@ -63,8 +63,12 @@
 
 |Period|Trades|Win Rate|PnL|Sharpe|
 |---|---|---|---|---|
-|In-Sample (2018 – Jun 2024)|3,967|23.4%|+$794.52|1.40|
-|Out-of-Sample (Jun 2024 – 2026)|960|33.9%|+$524.71|3.55|
+|In-Sample (2018 – Jun 2024)|4,184|23.8%|+$153.68|0.55|
+|Out-of-Sample (Jun 2024 – 2026)|1,011|34.6%|+$137.55|1.93|
+
+Results are per share, before commissions and slippage.
+
+> **Correction (23 Dec 2026):** Earlier versions reported Sharpe ratios of 1.40 in-sample and 3.55 out-of-sample. Those were wrong: wins and losses were booked at fixed values of +$5 and -$2 instead of the actual $2 target and $1 stop. After-hours bars were also included, the 9:45 signal was compared with the previous day's last bar, and a bar that hit both target and stop counted as a win. All four are fixed. In-sample, the strategy would not survive a cost of $0.05 per share per trade.
 
 **Finding:** Strategy generalizes well to unseen data — out-of-sample performance exceeds in-sample on every metric (higher win rate, higher Sharpe). This is the opposite of overfitting and a strong signal the edge is real, not an artifact of a small sample. This result reverses the original 60-day test (see Limitations/History below), where out-of-sample failed — directly attributable to insufficient sample size in that earlier run.
 
@@ -131,6 +135,7 @@ The ORB strategy shows a robust, generalizing edge on SPY across 8 years of 5-mi
 - Investigate scaling TP/SL by price level given SPY's price range across 2018–2026
 
 ---
+**Hardcoded PnL inflated every result (23 Dec 2026)** Wins were booked as +5 and losses as -2, while the code used a $2 target and a $1 stop. Found by comparing exit price minus entry price with the PnL column in the exported trades. Also fixed: no 16:00 cutoff, `shift(1)` applied after the opening range bars were removed, and same-bar target and stop hits counted as wins. Sharpe fell from 1.40 to 0.55 in-sample and from 3.55 to 1.93 out-of-sample, with 5,195 trades instead of 4,927. Lesson: calculate PnL from prices, never from constants.
 
 ## Key Code
 
